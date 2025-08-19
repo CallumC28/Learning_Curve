@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px; /* Add padding to body */
+        background-color: #f3f3f3;
+    }
+    h1 {
+        text-align: center;
+    }
+    form {
+        max-width: 400px;
+        margin: 0 auto;
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+    form input, form select {
+        margin-bottom: 10px;
+        padding: 8px;
+        font-size: 16px;
+        width: calc(100% - 16px); /* Adjust width */
+    }
+    form button {
+        width: 100%;
+        padding: 10px;
+        font-size: 16px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background-color: #333;
+        color: #fff;
+    }
+    th, td {
+        padding: 8px;
+        text-align: left;
+        border-bottom: 1px solid #555;
+    }
+    th {
+        background-color: #555;
+    }
+    .total {
+        font-size: 18px;
+        font-weight: bold;
+        margin-top: 10px;
+        text-align: right;
+    }
+    .delete-btn {
+        background-color: #f44336;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<h1>Expense Tracker</h1>
+<form id="expenseForm">
+    <select id="type" required>
+        <option value="" disabled selected>Select Type of Payment</option>
+        <option value="Cash">Cash</option>
+        <option value="Debit Card">Debit Card</option>
+        <option value="Credit Card">Credit Card</option>
+        <option value="Contactless">Contactless</option>
+        <option value="Online Transfer">Online Transfer</option>
+        <option value="Check">Check</option>
+        <option value="PayPal">PayPal</option>
+        <option value="Venmo">Venmo</option>
+        <option value="Bitcoin">Bitcoin</option>
+        <!-- Add more options as needed -->
+    </select>
+    <input type="text" id="description" placeholder="Description" required>
+    <input type="text" id="amount" placeholder="£ Amount" oninput="formatAmount(this)" required>
+    <input type="date" id="date" required>
+    <button type="submit">Add Expense</button>
+</form>
+<table id="expenseTable">
+    <tr>
+        <th>Type of Payment</th>
+        <th>Description</th>
+        <th>Amount</th>
+        <th>Date</th>
+        <th>Action</th>
+    </tr>
+</table>
+<div id="total" class="total">Total Expenses: £0</div>
+
+<script>
+    const expenseForm = document.getElementById('expenseForm');
+    const expenseTable = document.getElementById('expenseTable');
+    const totalElement = document.getElementById('total');
+    let totalExpenses = 0;
+
+    expenseForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+        const type = document.getElementById('type').value;
+        const description = document.getElementById('description').value;
+        const amountStr = document.getElementById('amount').value;
+        // Remove the currency symbol from the input and parse the number
+        const amount = parseFloat(amountStr.replace('£', ''));
+        const date = document.getElementById('date').value;
+
+        addExpenseToTable(type, description, amount, date);
+        totalExpenses += amount;
+        updateTotal();
+        expenseForm.reset();
+    });
+
+    function addExpenseToTable(type, description, amount, date) {
+        const row = expenseTable.insertRow(1);
+        const cell1 = row.insertCell(0);
+        const cell2 = row.insertCell(1);
+        const cell3 = row.insertCell(2);
+        const cell4 = row.insertCell(3);
+        const cell5 = row.insertCell(4);
+
+        cell1.innerHTML = type;
+        cell2.innerHTML = description;
+        cell3.innerHTML = `£${amount.toFixed(2)}`;
+        cell4.innerHTML = date;
+        cell5.innerHTML = `<button class="delete-btn" onclick="deleteExpense(this, ${amount})">Delete</button>`;
+    }
+
+    function deleteExpense(button, amount) {
+        const row = button.parentNode.parentNode;
+        const index = row.rowIndex;
+        expenseTable.rows[index].remove();
+        totalExpenses -= amount;
+        updateTotal();
+    }
+
+function updateTotal() {
+    totalElement.textContent = `Total Expenses: £${totalExpenses.toFixed(2)}`;
+}
+
+function formatAmount(input) {
+    // Remove non-numeric characters
+    let value = input.value.replace(/[^\d.]/g, '');
+    // Ensure there's always a £ symbol at the beginning
+    if (value !== '' && value[0] !== '£') {
+        value = '£' + value;
+    }
+    // Update the input value
+    input.value = value;
+}
+
+</script>
+</body>
+</html>
